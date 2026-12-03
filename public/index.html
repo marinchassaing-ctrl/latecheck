@@ -67,7 +67,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .main{flex:1;padding:8px 20px 28px}
 .has-nav .main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 
-.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:6}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:6}
 .nav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--muted);text-decoration:none;padding:6px 0;border-radius:12px;position:relative}
 .nav a.on{color:var(--green);font-weight:600}
 .nav .badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--danger);color:#fff;font-size:10.5px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
@@ -131,6 +131,35 @@ input.input[type=date],input.input[type=time]{-webkit-appearance:none;appearance
 input.input::-webkit-date-and-time-value{text-align:left}
 .input:focus{border-color:var(--green);background:var(--bg)}
 .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+.pday{display:flex;align-items:baseline;gap:6px;margin:22px 0 10px;font-size:17px;font-weight:700}
+.pday small{font-size:13px;font-weight:500;color:var(--muted)}
+.pcard{border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px;background:var(--bg);margin-bottom:10px}
+.pcard .pn{font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pmv{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.pmv:first-of-type{border-top:0}
+.pmv .t{font-size:20px;font-weight:700;letter-spacing:-.2px}
+.pmv .l{font-size:13px;color:var(--muted);display:block}
+.pwin{margin-top:8px;padding:9px 12px;border-radius:var(--r-md);background:var(--ok-soft);color:var(--ok);font-size:13.5px;font-weight:600}
+.pwin.bad{background:var(--danger-soft);color:var(--danger)}
+.pfree{font-size:13.5px;color:var(--muted);margin:6px 2px 0}
+.ptabs{display:flex;gap:8px;margin:4px 0 6px}
+.ptabs button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:600;background:var(--surface);color:var(--muted);cursor:pointer}
+.ptabs button b{background:var(--bg);color:var(--ink);border-radius:999px;font-size:13px;padding:1px 8px}
+.ptabs button.on{background:var(--ink);color:var(--bg)}
+.pleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+.pleg i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:5px;vertical-align:-1px;border:2px solid transparent}
+.pleg i.dep,.pc.dep{background:var(--green)} .pleg i.rot,.pc.rot{background:#B77B2A} .pleg i.bad,.pc.bad{background:var(--danger)} .pleg i.arr{border-color:var(--green)}
+.pwd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12.5px;color:var(--muted);margin:14px 0 2px}
+.pmonth{font-size:20px;font-weight:700;margin:16px 0 8px;text-transform:capitalize}
+.pgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.pc{position:relative;aspect-ratio:1/1.05;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-weight:600;font-size:14px;padding:6px 0 0 8px;text-align:left;cursor:pointer;line-height:1.1}
+.pc.off{opacity:.35;cursor:default;display:block}
+.pc.dep,.pc.rot,.pc.bad{color:#fff;border-color:transparent}
+.pc.arr{border:2px solid var(--green)}
+.pc.today{box-shadow:0 0 0 2px var(--ink) inset}
+.pc.sel{outline:3px solid var(--ink);outline-offset:1px}
+.pc b{position:absolute;right:5px;bottom:5px;font-size:10.5px;background:rgba(0,0,0,.28);color:#fff;border-radius:999px;padding:0 6px}
+
 .err{color:var(--danger);font-size:14px;margin-top:10px;min-height:1px}
 
 .photo-pick{position:relative;height:170px;border-radius:var(--r-lg);overflow:hidden;background:var(--sage-soft);display:block;cursor:pointer}
@@ -326,9 +355,9 @@ html:has(#app.wide),html:has(#app.wide) body{background:var(--bg)}
 .langfab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .langfab[hidden]{display:none}
 .langfab.up{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
-.langfab.tp{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 10px);right:58px}
-.langfab.tp .langbtn{height:36px;padding:0 11px;gap:5px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.10)}
-.langfab.tp .langbtn svg{width:16px;height:16px}
+.langfab.tp{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 10px);right:52px}
+.langfab.tp .langbtn{height:36px;padding:0 9px;gap:4px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.10)}
+.langfab.tp .langbtn svg{width:15px;height:15px}
 .langfab.tp .langmenu{order:1}
 .langbtn{display:flex;align-items:center;gap:6px;height:42px;padding:0 14px;border:1px solid var(--line);border-radius:21px;background:var(--bg);color:var(--ink);font:600 14px/1 inherit;font-family:inherit;box-shadow:0 4px 16px rgba(0,0,0,.12);cursor:pointer;touch-action:manipulation}
 .langmenu{display:none;order:-1;list-style:none;margin:0;padding:6px;min-width:170px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.16)}
@@ -359,6 +388,7 @@ const I = {
   menu:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   home:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>',
   chat:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4V6a1 1 0 0 1 1-1z"/></svg>',
+  cal:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
   house:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>',
   euro:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5a4 4 0 1 0 0 7M7.5 11h6M7.5 13.5h6"/></svg>',
   users:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg>',
@@ -402,7 +432,12 @@ const fmtDate = t => new Date(t).toLocaleDateString(HL(),{day:'numeric',month:'s
 const fmtDay = d => new Date(d+'T12:00:00').toLocaleDateString(HL(),{weekday:'short',day:'numeric',month:'short'});
 const fmtDT = t => new Date(t).toLocaleString(HL(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const fmtTime = t => new Date(t).toLocaleTimeString(HL(),{hour:'2-digit',minute:'2-digit'});
+const parisToday = () => new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
+const parisNowMin = () => { const p=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()); return Number(p.find(x=>x.type==='hour').value)*60+Number(p.find(x=>x.type==='minute').value); };
+const reqClosed = (l, dateISO) => { const dd=Math.round((Date.parse(dateISO+'T12:00:00Z')-Date.parse(parisToday()+'T12:00:00Z'))/86400000); const [h,m]=l.checkout.split(':').map(Number); return dd*1440+h*60+m-(l.cutoffH||0)*60 <= parisNowMin(); };
+const firstOpenDay = l => { let d=parisToday(); for(let i=0;i<4 && reqClosed(l,d);i++) d=new Date(Date.parse(d+'T12:00:00Z')+86400000).toISOString().slice(0,10); return d; };
 const todayISO = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const departLine = r => (r && r.newTime && r.date) ? `<div class="meta"><b style="color:var(--ink)">Départ ${fmtDay(r.date)} à ${r.newTime}</b></div>` : '';
 const addHours = (hhmm, h) => { const [a,b]=hhmm.split(':').map(Number); const m=(a*60+b+h*60)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
 const hFmt = hhmm => { const [a,b]=hhmm.split(':'); return Number(a)+' h'+(b==='00'?'':' '+b); };
 const hoursLabel = h => '+ '+h+' '+(HL()==='fr-FR' ? (h>1?'heures':'heure') : G_H[LANG][h>1?1:0]);
@@ -485,7 +520,7 @@ function page(html, {nav=null, wide=false}={}){ const me = (typeof STATE !== 'un
 function hostNav(active, db, u){
   const pending = hostRequests(db,u.id).filter(r=>r.status==='pending').length;
   const it = (k,h,ic,l,b) => `<a href="${h}" class="${active===k?'on':''}">${ic}${b?`<span class="badge">${b}</span>`:''}${l}</a>`;
-  return `<nav class="nav" aria-label="Navigation">${it('home','#/h',I.home,'Accueil')}${it('req','#/h/requests',I.chat,'Demandes',pending)}${it('lst','#/h/listings',I.house,'Logements')}${it('rev','#/h/revenue',I.euro,'Revenus')}</nav>`;
+  return `<nav class="nav" aria-label="Navigation">${it('home','#/h',I.home,'Accueil')}${it('plan','#/h/planning',I.cal,'Planning')}${it('req','#/h/requests',I.chat,'Demandes',pending)}${it('lst','#/h/listings',I.house,'Logements')}${it('rev','#/h/revenue',I.euro,'Revenus')}</nav>`;
 }
 function adminNav(active){
   const it = (k,h,ic,l) => `<a href="${h}" class="${active===k?'on':''}">${ic}${l}</a>`;
@@ -704,7 +739,7 @@ function listingItem(db,l){
 function txList(db, pays){
   if(!pays.length) return `<div class="empty"><b>Aucune transaction</b>Les paiements apparaîtront ici dès le premier départ tardif vendu.</div>`;
   return `<div class="list">${pays.map(p=>{ const r=db.requests.find(x=>x.id===p.requestId)||{}; const l=listingById(db,p.listingId)||{};
-    return `<div class="item"><div class="avatar">${esc(initials(r.guestName))}</div><div class="grow"><div class="name">${esc(r.guestName||'Voyageur')}</div><div class="meta">${esc(l.name||'Logement supprimé')} · ${hoursLabel(r.hours||0)}</div><div class="meta">${fmtDT(p.createdAt)}</div></div><div style="text-align:right"><div class="amount">${eur(p.amount)}</div>${statusPill(p.status)}</div></div>`; }).join('')}</div>`;
+    return `<div class="item"><div class="avatar">${esc(initials(r.guestName))}</div><div class="grow"><div class="name">${esc(r.guestName||'Voyageur')}</div><div class="meta">${esc(l.name||'Logement supprimé')} · ${hoursLabel(r.hours||0)}</div>${departLine(r)}<div class="meta">${fmtDT(p.createdAt)}</div></div><div style="text-align:right"><div class="amount">${eur(p.amount)}</div>${statusPill(p.status)}</div></div>`; }).join('')}</div>`;
 }
 function reqCard(db,r){
   const l=listingById(db,r.listingId)||{};
@@ -715,6 +750,85 @@ function reqCard(db,r){
   <div class="split" style="margin-top:12px"><span>${hoursLabel(r.hours)} <span class="meta">(jusqu'à ${r.newTime})</span></span><b>${eur(r.price)}</b></div>${held}${actions}</div>`;
 }
 
+
+const PLAN = {tab:'week', sel:null, data:null, ctx:null};
+ACT.plantab = b => { PLAN.tab=b.dataset.t; drawPlan(); };
+ACT.planday = b => { PLAN.sel=b.dataset.d; drawPlan(); const el=document.getElementById('pdetail'); if(el) el.scrollIntoView({behavior:'smooth',block:'nearest'}); };
+const planDur = m => m<60 ? m+' min' : (Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):''));
+const planMoves = (P,i) => P.items.map(x=>({x, d:x.days[i]})).filter(r=>r.d.departure||r.d.arrival).sort((a,b)=>(a.d.departure?a.d.departure.time:a.d.arrival.time).localeCompare(b.d.departure?b.d.departure.time:b.d.arrival.time));
+function planCard({x,d}){
+  const dep=d.departure, arr=d.arrival, w=d.window;
+  return `<div class="pcard"><div class="pn"><span>${esc(x.name)}</span>${dep&&arr?'<span class="pill warn">Rotation le même jour</span>':''}</div>
+    ${dep?`<div class="pmv"><div><span class="l">${dep.late==='confirmed'?'Départ tardif confirmé':'Départ'}</span><span class="t">${dep.time}</span></div>${dep.late==='confirmed'?`<span class="pill ok">Vendu</span>`:dep.pendingTime?`<span class="pill warn">Demande en attente</span>`:''}</div>${dep.pendingTime?`<p class="small" style="margin:0 0 6px">Si vous acceptez : ${dep.pendingTime}</p>`:''}`:''}
+    ${arr?`<div class="pmv"><div><span class="l">Arrivée</span><span class="t">${arr.time}</span></div></div>`:''}
+    ${w?(w.conflict?`<div class="pwin bad">Attention : le départ est après l'arrivée, ménage impossible</div>`:`<div class="pwin ${w.minutes<120?'bad':''}">Ménage possible de ${w.from} à ${w.to} (${planDur(w.minutes)})</div>`):''}</div>`;
+}
+function planSev(rows){
+  if(rows.some(r=>r.d.window&&(r.d.window.conflict||r.d.window.minutes<120))) return 'bad';
+  if(rows.some(r=>r.d.window)) return 'rot';
+  if(rows.some(r=>r.d.departure)) return 'dep';
+  return 'arr';
+}
+function planCalendar(P){
+  const idx=new Map(P.dates.map((d,i)=>[d,i]));
+  const wd=[...Array(7)].map((_,i)=>new Date(2024,0,1+i).toLocaleDateString(HL(),{weekday:'narrow'}));
+  let html=`<div class="pwd">${wd.map(w=>`<span>${w}</span>`).join('')}</div>`;
+  const end=new Date(P.dates[P.dates.length-1]+'T12:00:00'); let cur=new Date(P.dates[0]+'T12:00:00'); cur=new Date(cur.getFullYear(),cur.getMonth(),1,12);
+  while(cur<=end){
+    const y=cur.getFullYear(), m=cur.getMonth(), dim=new Date(y,m+1,0).getDate(), lead=(new Date(y,m,1).getDay()+6)%7;
+    html+=`<div class="pmonth">${cur.toLocaleDateString(HL(),{month:'long',year:'numeric'})}</div><div class="pgrid">${'<i></i>'.repeat(lead)}`;
+    for(let d=1; d<=dim; d++){
+      const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`, i=idx.get(iso);
+      if(i===undefined){ html+=`<span class="pc off">${d}</span>`; continue; }
+      const rows=planMoves(P,i);
+      html+=`<button type="button" class="pc ${rows.length?planSev(rows):''}${iso===PLAN.sel?' sel':''}${i===0?' today':''}" data-act="planday" data-d="${iso}">${d}${rows.length>1?`<b>${rows.length}</b>`:''}</button>`;
+    }
+    html+='</div>'; cur=new Date(y,m+1,1,12);
+  }
+  return html;
+}
+function drawPlan(){
+  const P=PLAN.data, c=PLAN.ctx; if(!P||!c||location.hash!=='#/h/planning') return;
+  const shell = body => page(`${topBar({title:'Planning'})}<main class="main"><h2 class="title">Planning</h2><p class="sub">Arrivées et départs à venir, logement par logement.</p>${body}</main>`, {nav:hostNav('plan',c.db,c.u)});
+  const noCal=P.items.filter(x=>!x.hasIcal), errs=P.items.filter(x=>x.error);
+  let html='';
+  if(!P.items.length) return shell(`<div class="empty"><b>Aucun logement</b>Ajoutez un logement pour suivre ses arrivées et départs.</div>`);
+  const nToday=planMoves(P,0).length; let nNext=0; for(let i=1;i<P.dates.length;i++) if(planMoves(P,i).length) nNext++;
+  let nWeek=0; for(let i=0;i<7;i++) nWeek+=planMoves(P,i).length;
+  html+=`<div class="ptabs"><button type="button" data-act="plantab" data-t="today" class="${PLAN.tab==='today'?'on':''}"><span>Aujourd'hui</span><b>${nToday}</b></button><button type="button" data-act="plantab" data-t="week" class="${PLAN.tab==='week'?'on':''}"><span>Semaine</span><b>${nWeek}</b></button><button type="button" data-act="plantab" data-t="next" class="${PLAN.tab==='next'?'on':''}"><span>À venir</span><b>${nNext}</b></button></div>`;
+  if(noCal.length===P.items.length) html+=`<div class="note warn" style="margin-bottom:14px">${I.cal}<div>Ajoutez le lien de calendrier (iCal) de vos logements pour voir les arrivées et les départs. Rendez-vous dans Logements, puis Modifier les informations.</div></div>`;
+  if(PLAN.tab==='today'){
+    [0,1].forEach(i=>{
+      const rows=planMoves(P,i);
+      html+=`<div class="pday"><span>${i===0?"Aujourd'hui":'Demain'}</span><small>${fmtDay(P.dates[i])}</small></div>`;
+      html+= rows.length ? rows.map(planCard).join('') : `<div class="empty">Aucun départ ni arrivée prévu</div>`;
+      const occ=P.items.filter(x=>x.days[i].occupied).map(x=>esc(x.name)), free=P.items.filter(x=>x.hasIcal&&!x.error&&!x.days[i].occupied&&!x.days[i].departure&&!x.days[i].arrival).map(x=>esc(x.name));
+      if(occ.length) html+=`<p class="pfree"><b>Occupé :</b> ${occ.join(', ')}</p>`;
+      if(free.length) html+=`<p class="pfree"><b>Libre :</b> ${free.join(', ')}</p>`;
+    });
+  } else if(PLAN.tab==='week'){
+    for(let i=0;i<7;i++){
+      const rows=planMoves(P,i);
+      html+=`<div class="pday"><span>${i===0?"Aujourd'hui":i===1?'Demain':fmtDay(P.dates[i])}</span>${i<2?`<small>${fmtDay(P.dates[i])}</small>`:''}</div>`;
+      html+= rows.length ? rows.map(planCard).join('') : `<p class="pfree">Rien de prévu</p>`;
+    }
+  } else {
+    if(!PLAN.sel || !P.dates.includes(PLAN.sel)){ const f=P.dates.find((d,i)=>i>=1&&planMoves(P,i).length); PLAN.sel=f||P.dates[1]; }
+    html+=`<div class="pleg"><span><i class="dep"></i>Départ</span><span><i class="rot"></i>Rotation le même jour</span><span><i class="bad"></i>Créneau serré</span><span><i class="arr"></i>Arrivée seule</span></div>`;
+    html+=planCalendar(P);
+    const rows=planMoves(P,P.dates.indexOf(PLAN.sel));
+    html+=`<div id="pdetail"><div class="pday"><span>${fmtDay(PLAN.sel)}</span></div>${rows.length?rows.map(planCard).join(''):'<div class="empty">Aucun départ ni arrivée prévu</div>'}</div>`;
+  }
+  if(errs.length) html+=`<div class="note warn" style="margin-top:18px">${I.cal}<div>${errs.map(x=>`<b>${esc(x.name)}</b> · <span>${esc(x.error)}</span>`).join('<br>')}</div></div>`;
+  if(noCal.length && noCal.length<P.items.length) html+=`<p class="pfree" style="margin-top:14px"><b>Sans calendrier :</b> ${noCal.map(x=>esc(x.name)).join(', ')}</p>`;
+  shell(html);
+}
+route('/h/planning', () => {
+  const gd=guard('host'); if(!gd) return; const {db,u}=gd; PLAN.ctx={db,u};
+  const shell = body => page(`${topBar({title:'Planning'})}<main class="main"><h2 class="title">Planning</h2><p class="sub">Arrivées et départs à venir, logement par logement.</p>${body}</main>`, {nav:hostNav('plan',db,u)});
+  if(PLAN.data) drawPlan(); else shell('<p class="small">Chargement…</p>');
+  api('GET','/api/planning').then(P=>{ PLAN.data=P; drawPlan(); }).catch(e=>{ if(location.hash==='#/h/planning') shell(`<div class="note warn">${I.cal}<div>${esc(g(e.message))}</div></div>`); });
+});
 route('/h/requests', () => go('#/h/requests/tab/pending'));
 route('/h/requests/tab/:t', t => {
   const g=guard('host'); if(!g) return; const {db,u}=g;
@@ -776,12 +890,17 @@ function listingForm(l){
     <label class="f" for="n">Nom du logement</label><input class="input" id="n" maxlength="60" value="${esc(l.name)}" placeholder="Ex : Le Saint Aubin - Hypercentre">
     <label class="f" for="a">Adresse</label><input class="input" id="a" maxlength="120" value="${esc(l.address)}" placeholder="Ex : 15 rue des Lices, Angers">
     <label class="f" for="c">Heure de départ standard</label><input class="input" id="c" type="time" value="${esc(l.checkout)}">
+    <label class="f" for="ar">Heure d'arrivée standard</label><input class="input" id="ar" type="time" value="${esc(l.arrival||'16:00')}">
+    <label class="f" for="ic">Lien du calendrier (iCal)</label><input class="input" id="ic" type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://www.airbnb.fr/calendar/ical/…" value="${esc(l.icalUrl||'')}">
+    <p class="hint">Sur Airbnb : Calendrier, Disponibilité, Connecter les calendriers, Exporter le calendrier. Collez le lien ici : il sert uniquement à afficher vos arrivées et départs dans l'onglet Planning.</p>
+    <label class="f" for="cu">Demandes de départ tardif acceptées</label><select class="input" id="cu">${[[0,"Jusqu'à l'heure de départ standard"],[1,"Jusqu'à 1 h avant le départ"],[2,"Jusqu'à 2 h avant le départ"],[3,"Jusqu'à 3 h avant le départ"],[6,"Jusqu'à 6 h avant le départ"],[12,"Jusqu'à 12 h avant le départ (la veille au soir)"]].map(([v,t])=>`<option value="${v}" ${(l.cutoffH||0)===v?'selected':''}>${t}</option>`).join('')}</select>
+    <p class="hint">Passé ce délai, les voyageurs ne peuvent plus demander de départ tardif pour ce jour. Utile pour laisser le temps à votre équipe de ménage de s'organiser.</p>
     <p class="err" id="err"></p><button class="btn mt" id="b">${isNew?'Continuer':'Enregistrer'}</button>
   </form></main>`, {nav:hostNav('lst',db,u)});
   let photo; // non renvoyée si elle ne change pas
   $('#ph').onchange = async e => { const f=e.target.files[0]; if(!f) return; try{ photo=await resizeImage(f); $('#phi').src=photo; }catch(_){ toast('Image illisible. Essayez un autre fichier.'); } };
   $('#f').onsubmit = ev => { ev.preventDefault(); submitForm($('#b'), $('#err'), async () => {
-    const body={name:$('#n').value, address:$('#a').value, checkout:$('#c').value, photo};
+    const body={name:$('#n').value, address:$('#a').value, checkout:$('#c').value, cutoffH:Number($('#cu').value), arrival:$('#ar').value, icalUrl:$('#ic').value.trim(), photo};
     if(isNew){ const r=await api('POST','/api/listings',body); go('#/h/listings/'+r.id+'/prices?new'); }
     else { await api('PUT','/api/listings/'+l.id,body); toast('Logement enregistré'); go('#/h/listings/'+l.id); }
   }); };
@@ -1033,7 +1152,7 @@ route('/h/revenue/:m', m => {
     <h3 class="sec">Évolution</h3>${chart(vals,labels)}
     <h3 class="sec">Historique des transactions</h3>
     ${P.length?`<div class="list">${P.map(p=>{ const r=db.requests.find(x=>x.id===p.requestId)||{}; const l=listingById(db,p.listingId)||{};
-      return `<div class="card"><div class="split"><div><div class="name">${esc(r.guestName)} · ${hoursLabel(r.hours)}</div><div class="meta">${esc(l.name)} · ${fmtDT(p.createdAt)} · ${methodLabel(p)}</div></div>${statusPill(p.status)}</div>
+      return `<div class="card"><div class="split"><div><div class="name">${esc(r.guestName)} · ${hoursLabel(r.hours)}</div><div class="meta">${esc(l.name)} · ${fmtDT(p.createdAt)} · ${methodLabel(p)}</div>${departLine(r)}</div>${statusPill(p.status)}</div>
       ${p.status==='failed'?'<p class="meta" style="margin:8px 0 0">Paiement refusé par la banque. Rien n\'a été encaissé.</p>':`<div class="meta" style="margin-top:8px">Payé ${eur2(p.amount)} · commission ${eur2(p.commission)} · frais ${eur2(p.stripeFee)}</div>
       <div class="split" style="margin-top:6px"><b>${p.status==='succeeded'?'Net '+eur2(p.net):'Remboursé'}</b>${p.status==='succeeded'?`<button class="btn danger sm" style="width:auto" data-act="refund" data-id="${p.id}">Rembourser</button>`:''}</div>`}</div>`; }).join('')}</div>`
       :`<div class="empty"><b>Aucune transaction ce mois-ci</b>Partagez votre QR code pour recevoir vos premières demandes.</div>`}
@@ -1416,8 +1535,56 @@ const H_MAP = new Map([
 ["Ce navigateur utilise un service de notification non pris en charge.", "This browser uses a notification service that isn't supported.", "Questo browser usa un servizio di notifica non supportato.", "Este navegador usa un servicio de notificaciones no compatible.", "Dieser Browser nutzt einen nicht unterstützten Benachrichtigungsdienst.", "Este navegador usa um serviço de notificações não suportado."],
 ["Votre ancienne connexion Stripe n'est plus valable. Cliquez à nouveau sur « Connecter mon compte Stripe ».", "Your previous Stripe connection is no longer valid. Click \"Connect my Stripe account\" again.", "La tua precedente connessione Stripe non è più valida. Fai di nuovo clic su «Collega il mio account Stripe».", "Su conexión anterior de Stripe ya no es válida. Haga clic de nuevo en «Conectar mi cuenta de Stripe».", "Ihre bisherige Stripe-Verbindung ist nicht mehr gültig. Klicken Sie erneut auf „Mein Stripe-Konto verbinden“.", "A sua ligação anterior ao Stripe já não é válida. Clique novamente em «Ligar a minha conta Stripe»."],
 ["Notifications activées sur cet appareil.", "Notifications are on for this device.", "Notifiche attivate su questo dispositivo.", "Notificaciones activadas en este dispositivo.", "Benachrichtigungen sind auf diesem Gerät aktiviert.", "Notificações ativadas neste dispositivo."]
+,["Demandes de départ tardif acceptées", "Late check-out requests accepted", "Richieste di partenza tardiva accettate", "Solicitudes de salida tardía aceptadas", "Anfragen für späten Check-out möglich", "Pedidos de saída tardia aceites"]
+,["Jusqu'à l'heure de départ standard", "Until the standard check-out time", "Fino all'orario di partenza standard", "Hasta la hora de salida estándar", "Bis zur normalen Abreisezeit", "Até à hora de saída padrão"]
+,["Jusqu'à 1 h avant le départ", "Until 1 h before check-out", "Fino a 1 ora prima della partenza", "Hasta 1 h antes de la salida", "Bis 1 Std. vor der Abreise", "Até 1 h antes da saída"]
+,["Jusqu'à 2 h avant le départ", "Until 2 h before check-out", "Fino a 2 ore prima della partenza", "Hasta 2 h antes de la salida", "Bis 2 Std. vor der Abreise", "Até 2 h antes da saída"]
+,["Jusqu'à 3 h avant le départ", "Until 3 h before check-out", "Fino a 3 ore prima della partenza", "Hasta 3 h antes de la salida", "Bis 3 Std. vor der Abreise", "Até 3 h antes da saída"]
+,["Jusqu'à 6 h avant le départ", "Until 6 h before check-out", "Fino a 6 ore prima della partenza", "Hasta 6 h antes de la salida", "Bis 6 Std. vor der Abreise", "Até 6 h antes da saída"]
+,["Jusqu'à 12 h avant le départ (la veille au soir)", "Until 12 h before check-out (the evening before)", "Fino a 12 ore prima della partenza (la sera prima)", "Hasta 12 h antes de la salida (la noche anterior)", "Bis 12 Std. vor der Abreise (am Vorabend)", "Até 12 h antes da saída (na véspera à noite)"]
+,["Passé ce délai, les voyageurs ne peuvent plus demander de départ tardif pour ce jour. Utile pour laisser le temps à votre équipe de ménage de s'organiser.", "After this deadline, guests can no longer request a late check-out for that day. Useful to give your cleaning team time to get organised.", "Dopo questo termine gli ospiti non possono più richiedere una partenza tardiva per quel giorno. Utile per dare tempo al tuo team di pulizie di organizzarsi.", "Pasado este plazo, los huéspedes ya no pueden solicitar una salida tardía para ese día. Útil para dar tiempo a su equipo de limpieza a organizarse.", "Nach dieser Frist können Gäste für diesen Tag keinen späten Check-out mehr anfragen. So hat Ihr Reinigungsteam Zeit, sich zu organisieren.", "Depois deste prazo, os hóspedes já não podem pedir uma saída tardia para esse dia. Útil para dar tempo à sua equipa de limpeza para se organizar."]
+,["Les demandes pour cette date sont closes : le ménage est déjà organisé. Choisissez une autre date.", "Requests for this date are closed: the cleaning is already organised. Please choose another date.", "Le richieste per questa data sono chiuse: le pulizie sono già organizzate. Scegli un'altra data.", "Las solicitudes para esta fecha están cerradas: la limpieza ya está organizada. Elija otra fecha.", "Anfragen für dieses Datum sind geschlossen: Die Reinigung ist bereits organisiert. Bitte wählen Sie ein anderes Datum.", "Os pedidos para esta data estão fechados: a limpeza já está organizada. Escolha outra data."]
+,["Les demandes pour aujourd'hui sont closes, car le ménage est déjà organisé. Choisissez une date à venir.", "Requests for today are closed because the cleaning is already organised. Please pick a later date.", "Le richieste per oggi sono chiuse perché le pulizie sono già organizzate. Scegli una data successiva.", "Las solicitudes para hoy están cerradas porque la limpieza ya está organizada. Elija una fecha posterior.", "Anfragen für heute sind geschlossen, da die Reinigung bereits organisiert ist. Bitte wählen Sie ein späteres Datum.", "Os pedidos para hoje estão fechados porque a limpeza já está organizada. Escolha uma data posterior."]
+,["Aujourd'hui", "Today", "Oggi", "Hoy", "Heute", "Hoje"]
+,["Planning", "Schedule", "Pianificazione", "Planificación", "Planung", "Planeamento"]
+,["Arrivées et départs d'aujourd'hui et de demain.", "Today's and tomorrow's arrivals and departures.", "Arrivi e partenze di oggi e di domani.", "Llegadas y salidas de hoy y de mañana.", "Anreisen und Abreisen von heute und morgen.", "Chegadas e saídas de hoje e de amanhã."]
+,["Demain", "Tomorrow", "Domani", "Mañana", "Morgen", "Amanhã"]
+,["Chargement…", "Loading…", "Caricamento…", "Cargando…", "Wird geladen…", "A carregar…"]
+,["Aucun logement", "No listings", "Nessun alloggio", "Ningún alojamiento", "Keine Unterkunft", "Nenhum alojamento"]
+,["Ajoutez un logement pour suivre ses arrivées et départs.", "Add a listing to follow its arrivals and departures.", "Aggiungi un alloggio per seguire arrivi e partenze.", "Añada un alojamiento para seguir sus llegadas y salidas.", "Fügen Sie eine Unterkunft hinzu, um An- und Abreisen zu verfolgen.", "Adicione um alojamento para acompanhar as chegadas e saídas."]
+,["Ajoutez le lien de calendrier (iCal) de vos logements pour voir les arrivées et les départs. Rendez-vous dans Logements, puis Modifier les informations.", "Add your listings' calendar (iCal) link to see arrivals and departures. Go to Listings, then Edit information.", "Aggiungi il link del calendario (iCal) dei tuoi alloggi per vedere arrivi e partenze. Vai su Alloggi, poi Modifica le informazioni.", "Añada el enlace del calendario (iCal) de sus alojamientos para ver llegadas y salidas. Vaya a Alojamientos y luego a Editar información.", "Fügen Sie den Kalenderlink (iCal) Ihrer Unterkünfte hinzu, um An- und Abreisen zu sehen. Gehen Sie zu Unterkünfte, dann Informationen bearbeiten.", "Adicione a ligação do calendário (iCal) dos seus alojamentos para ver chegadas e saídas. Vá a Alojamentos e depois Editar informações."]
+,["Aucun départ ni arrivée prévu", "No departures or arrivals planned", "Nessuna partenza o arrivo previsto", "Ninguna salida ni llegada prevista", "Keine Abreisen oder Anreisen geplant", "Nenhuma saída ou chegada prevista"]
+,["Rotation le même jour", "Same-day turnover", "Cambio nello stesso giorno", "Cambio el mismo día", "Wechsel am selben Tag", "Rotação no mesmo dia"]
+,["Départ tardif confirmé", "Late check-out confirmed", "Partenza tardiva confermata", "Salida tardía confirmada", "Später Check-out bestätigt", "Saída tardia confirmada"]
+,["Départ", "Check-out", "Partenza", "Salida", "Abreise", "Saída"]
+,["Arrivée", "Check-in", "Arrivo", "Llegada", "Anreise", "Chegada"]
+,["Vendu", "Sold", "Venduto", "Vendido", "Verkauft", "Vendido"]
+,["Demande en attente", "Request pending", "Richiesta in attesa", "Solicitud pendiente", "Anfrage ausstehend", "Pedido pendente"]
+,["Attention : le départ est après l'arrivée, ménage impossible", "Warning: check-out is after check-in, cleaning is not possible", "Attenzione: la partenza è dopo l'arrivo, pulizie impossibili", "Atención: la salida es posterior a la llegada, no se puede limpiar", "Achtung: Die Abreise liegt nach der Anreise, Reinigung nicht möglich", "Atenção: a saída é depois da chegada, limpeza impossível"]
+,["Occupé :", "Occupied:", "Occupato:", "Ocupado:", "Belegt:", "Ocupado:"]
+,["Libre :", "Vacant:", "Libero:", "Libre:", "Frei:", "Livre:"]
+,["Sans calendrier :", "No calendar:", "Senza calendario:", "Sin calendario:", "Ohne Kalender:", "Sem calendário:"]
+,["Heure d'arrivée standard", "Standard check-in time", "Orario di arrivo standard", "Hora de llegada estándar", "Normale Anreisezeit", "Hora de chegada padrão"]
+,["Lien du calendrier (iCal)", "Calendar link (iCal)", "Link del calendario (iCal)", "Enlace del calendario (iCal)", "Kalenderlink (iCal)", "Ligação do calendário (iCal)"]
+,["Sur Airbnb : Calendrier, Disponibilité, Connecter les calendriers, Exporter le calendrier. Collez le lien ici : il sert uniquement à afficher vos arrivées et départs dans l'onglet Planning.", "On Airbnb: Calendar, Availability, Connect calendars, Export calendar. Paste the link here: it is only used to show your arrivals and departures in the Schedule tab.", "Su Airbnb: Calendario, Disponibilità, Collega calendari, Esporta calendario. Incolla qui il link: serve solo a mostrare arrivi e partenze nella scheda Pianificazione.", "En Airbnb: Calendario, Disponibilidad, Conectar calendarios, Exportar calendario. Pegue aquí el enlace: solo sirve para mostrar sus llegadas y salidas en la pestaña Planificación.", "Bei Airbnb: Kalender, Verfügbarkeit, Kalender verbinden, Kalender exportieren. Fügen Sie den Link hier ein: Er dient nur dazu, Ihre An- und Abreisen im Reiter Planung anzuzeigen.", "No Airbnb: Calendário, Disponibilidade, Ligar calendários, Exportar calendário. Cole aqui a ligação: serve apenas para mostrar as suas chegadas e saídas no separador Planeamento."]
+,["Le lien du calendrier doit commencer par https:// (ou webcal://).", "The calendar link must start with https:// (or webcal://).", "Il link del calendario deve iniziare con https:// (o webcal://).", "El enlace del calendario debe empezar por https:// (o webcal://).", "Der Kalenderlink muss mit https:// (oder webcal://) beginnen.", "A ligação do calendário deve começar por https:// (ou webcal://)."]
+,["Heure d'arrivée invalide.", "Invalid check-in time.", "Orario di arrivo non valido.", "Hora de llegada no válida.", "Ungültige Anreisezeit.", "Hora de chegada inválida."]
+,["Adresse de calendrier non autorisée.", "Calendar address not allowed.", "Indirizzo del calendario non consentito.", "Dirección de calendario no permitida.", "Kalenderadresse nicht zulässig.", "Endereço de calendário não permitido."]
+,["Le calendrier met trop de temps à répondre.", "The calendar is taking too long to respond.", "Il calendario impiega troppo a rispondere.", "El calendario tarda demasiado en responder.", "Der Kalender antwortet zu langsam.", "O calendário demora demasiado a responder."]
+,["Calendrier trop volumineux.", "Calendar too large.", "Calendario troppo grande.", "Calendario demasiado grande.", "Kalender zu groß.", "Calendário demasiado grande."]
+,["À venir", "Upcoming", "In arrivo", "Próximos", "Demnächst", "Próximos"]
+,["Arrivées et départs à venir, logement par logement.", "Upcoming arrivals and departures, listing by listing.", "Arrivi e partenze in programma, alloggio per alloggio.", "Próximas llegadas y salidas, alojamiento por alojamiento.", "Kommende An- und Abreisen, Unterkunft für Unterkunft.", "Próximas chegadas e saídas, alojamento a alojamento."]
+,["Créneau serré", "Tight slot", "Fascia stretta", "Margen ajustado", "Knapper Zeitraum", "Intervalo apertado"]
+,["Arrivée seule", "Check-in only", "Solo arrivo", "Solo llegada", "Nur Anreise", "Só chegada"]
+,["Semaine", "Week", "Settimana", "Semana", "Woche", "Semana"]
+,["Rien de prévu", "Nothing planned", "Niente in programma", "Nada previsto", "Nichts geplant", "Nada previsto"]
 ].map(r => [r[0], r]));
 const H_PAT = [
+["^Ménage possible de (\\d{2}:\\d{2}) à (\\d{2}:\\d{2}) \\((.+)\\)$", ["Cleaning possible from $1 to $2 ($3)", "Pulizie possibili dalle $1 alle $2 ($3)", "Limpieza posible de $1 a $2 ($3)", "Reinigung möglich von $1 bis $2 ($3)", "Limpeza possível das $1 às $2 ($3)"]],
+["^Si vous acceptez : (\\d{2}:\\d{2})$", ["If you accept: $1", "Se accetti: $1", "Si acepta: $1", "Wenn Sie annehmen: $1", "Se aceitar: $1"]],
+["^Calendrier inaccessible\\.$", ["Calendar unavailable.", "Calendario non raggiungibile.", "Calendario inaccesible.", "Kalender nicht erreichbar.", "Calendário inacessível."]],
+["^Le calendrier est inaccessible \\(code (\\d+)\\)\\.$", ["The calendar is unreachable (code $1).", "Il calendario non è raggiungibile (codice $1).", "El calendario es inaccesible (código $1).", "Der Kalender ist nicht erreichbar (Code $1).", "O calendário está inacessível (código $1)."]],
+
 ["^Bonjour (.+) 👋$", ["Hello $1 👋", "Ciao $1 👋", "Hola $1 👋", "Hallo $1 👋", "Olá $1 👋"]],
 ["^L'essentiel de vos départs tardifs\\.$", ["Your late check-outs at a glance.", "L'essenziale delle tue partenze tardive.", "Lo esencial de sus late check-outs.", "Das Wichtigste zu Ihren späten Abreisen.", "O essencial dos seus check-outs tardios."]],
 ["^nets pour vous en (.+)$", ["net for you in $1", "netti per te a $1", "netos para usted en $1", "netto für Sie im $1", "líquidos para si em $1"]],
@@ -1442,6 +1609,7 @@ const H_PAT = [
 ["^Net (\\d.*)$", ["Net $1", "Netto $1", "Neto $1", "Netto $1", "Líquido $1"]],
 ["^Carte •••• (\\d+)$", ["Card •••• $1", "Carta •••• $1", "Tarjeta •••• $1", "Karte •••• $1", "Cartão •••• $1"]],
 ["^(.+) · (.+) · Carte •••• (\\d+)$", ["$1 · $2 · Card •••• $3", "$1 · $2 · Carta •••• $3", "$1 · $2 · Tarjeta •••• $3", "$1 · $2 · Karte •••• $3", "$1 · $2 · Cartão •••• $3"]],
+["^Départ (.+) à (\\d{2}:\\d{2})$", ["Check-out $1 at $2", "Partenza $1 alle $2", "Salida $1 a las $2", "Abreise $1 um $2", "Saída $1 às $2"]],
 ["^À : (.+)$", ["To: $1", "A: $1", "Para: $1", "An: $1", "Para: $1"]]
 ].map(([re, tp]) => [new RegExp(re), tp]);
 function hx(t){
@@ -1528,12 +1696,12 @@ route('/s/:slug/hours', slug => {
 route('/s/:slug/recap', slug => {
   const {l,available}=guestListing(slug); if(!l||!available) return go('#/s/'+slug);
   const d=getDraft(); if(!d||d.slug!==slug||!d.hours) return go('#/s/'+slug+'/hours');
-  const h=d.hours;
+  const h=d.hours; const minD=firstOpenDay(l);
   page(`${guestTop('#/s/'+slug+'/hours')}<main class="main"><form id="f" novalidate>
     <h2 class="title">${g('Récapitulatif')}</h2><p class="sub">${g("Vérifiez votre demande avant de l'envoyer.")}</p>
     <div class="item" style="margin-bottom:12px"><img class="thumb sm" src="${l.photo||PH}" alt=""><div class="grow"><div class="name">${esc(l.name)}</div><div class="meta">${esc(l.address)}</div></div></div>
     <div class="kv"><div><span>${g('Heure de départ actuelle')}</span><b>${l.checkout}</b></div><div><span>${g('Nouvelle heure de départ')}</span><b>${addHours(l.checkout,h)}</b></div><div><span>${g('Durée supplémentaire')}</span><b>${gHours(h)}</b></div><div class="total"><span>${g('Prix')}</span><b style="color:var(--green)">${gEur(l.prices[h])}</b></div></div>
-    <label class="f" for="dt">${g('Date de votre départ')}</label><input class="input" type="date" id="dt" min="${todayISO()}" value="${esc(d.date||todayISO())}">
+    <label class="f" for="dt">${g('Date de votre départ')}</label><input class="input" type="date" id="dt" min="${minD}" value="${esc(d.date && d.date>=minD ? d.date : minD)}">${minD>parisToday()?`<p class="hint">${g("Les demandes pour aujourd'hui sont closes, car le ménage est déjà organisé. Choisissez une date à venir.")}</p>`:''}
     <label class="f" for="n">${g('Prénom')}</label><input class="input" id="n" maxlength="40" autocomplete="given-name" value="${esc(d.name||'')}">
     <label class="f" for="e">${g('E-mail')}</label><input class="input" id="e" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" autocomplete="email" value="${esc(d.email||'')}"><p class="hint">${g('Pour recevoir la réponse de votre hôte et la confirmation de votre départ tardif.')}</p>
     <label class="f" for="m">${g('Message pour votre hôte (facultatif)')}</label><textarea class="input" id="m" maxlength="300" placeholder="${g('Merci beaucoup !')}">${esc(d.message||'')}</textarea>
