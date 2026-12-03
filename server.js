@@ -91,6 +91,9 @@ CREATE TABLE IF NOT EXISTS password_resets(token_hash TEXT PRIMARY KEY, user_id 
 CREATE TABLE IF NOT EXISTS secrets(key TEXT PRIMARY KEY, value TEXT NOT NULL);`);
 try { db.exec('ALTER TABLE listings ADD COLUMN photo_v INTEGER'); } catch (e) { /* colonne déjà présente */ }
 try { db.exec('ALTER TABLE requests ADD COLUMN lang TEXT'); } catch (e) { /* colonne déjà présente */ }
+try { db.exec('ALTER TABLE listings ADD COLUMN cutoff_h INTEGER NOT NULL DEFAULT 0'); } catch (e) { /* colonne déjà présente */ }
+try { db.exec('ALTER TABLE listings ADD COLUMN ical_url TEXT'); } catch (e) { /* colonne déjà présente */ }
+try { db.exec("ALTER TABLE listings ADD COLUMN arrival TEXT NOT NULL DEFAULT '16:00'"); } catch (e) { /* colonne déjà présente */ }
 
 /* Passage du mode test au mode réel : les comptes Stripe de test n'existent pas en réel.
    On réinitialise les connexions Stripe et on efface les demandes et paiements fictifs.
@@ -140,6 +143,12 @@ function gProduct(r, l, held) {
 
 const timeFr = (t) => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
 const todayParis = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+/* Délai limite de demande : le ménage s'organise à l'heure de départ standard moins le délai choisi par l'hôte */
+const requestsClosed = (l, date) => {
+  const dd = Math.round((Date.parse(date + 'T12:00:00Z') - Date.parse(todayParis() + 'T12:00:00Z')) / 86400000);
+  const [h, m] = l.checkout.split(':').map(Number), [nh, nm] = timeFr(now()).split(':').map(Number);
+  return dd * 1440 + h * 60 + m - (l.cutoff_h || 0) * 60 <= nh * 60 + nm;
+};
 function fail(status, message, code) { const e = new Error(message); e.status = status; if (code) e.code = code; throw e; }
 
 /* Limitation de débit en mémoire (anti force brute et anti-spam) */
@@ -605,7 +614,8 @@ function verifyStripeSignature(raw, header) {
 /* ------------------------------------------------------------------ Sérialisation (ce que le navigateur reçoit) */
 const parseJson = (s) => { try { return JSON.parse(s || '{}') || {}; } catch (e) { return {}; } };
 const outUser = (u) => ({ billing: parseJson(u.billing), id: u.id, role: u.role, name: u.name, email: u.email, status: u.status, stripeAccount: u.stripe_account, payoutsReady: !!u.payouts_ready, detailsSubmitted: !!u.details_submitted, createdAt: u.created_at });
-const outListing = (l) => ({ id: l.id, hostId: l.host_id, name: l.name, address: l.address, photo: l.photo ? `/api/photo/${l.id}?v=${l.photo_v || 1}` : null, checkout: l.checkout, prices: JSON.parse(l.prices), paused: !!l.paused, deleted: !!l.deleted, slug: l.slug, createdAt: l.created_at });
+const outListing = (l) => ({ id: l.id, hostId: l.host_id, name: l.name, address: l.address, photo: l.photo ? `/api/photo/${l.id}?v=${l.photo_v || 1}` : null, checkout: l.checkout, cutoffH: l.cutoff_h || 0, prices: JSON.parse(l.prices), paused: !!l.paused, deleted: !!l.deleted, slug: l.slug, createdAt: l.created_at });
+const outListingHost = (l) => ({ ...outListing(l), icalUrl: l.ical_url || '', arrival: l.arrival || '16:00' });
 const outRequest = (r, asGuest = false) => ({
   id: r.id, listingId: r.listing_id, hostId: r.host_id, guestName: r.guest_name, guestEmail: r.guest_email,
   guestToken: asGuest ? r.guest_token : undefined, payToken: asGuest ? r.pay_token : undefined,
@@ -885,6 +895,86 @@ async function handleStripeEvent(ev) {
 const routes = [];
 const route = (method, pattern, fn, opts = {}) => routes.push({ method, re: new RegExp('^' + pattern.replace(/:(\w+)/g, '([^/]+)') + '$'), fn, opts });
 
+
+/* ---------- Planning : arrivées et départs du jour et de demain, d'après le calendrier iCal du logement ---------- */
+const ICAL_CACHE = new Map();
+const dnsP = require('node:dns').promises, net = require('node:net'), https = require('node:https');
+const isPrivateIp = (ip) => {
+  if (net.isIPv6(ip)) { const x = ip.toLowerCase(); return x === '::1' || x === '::' || /^f[cd]/.test(x) || x.startsWith('fe80') || (x.startsWith('::ffff:') && isPrivateIp(x.slice(7))); }
+  const p = ip.split('.').map(Number);
+  return p[0] === 10 || p[0] === 127 || p[0] === 0 || (p[0] === 169 && p[1] === 254) || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) || (p[0] === 192 && p[1] === 168) || (p[0] === 100 && p[1] >= 64 && p[1] <= 127) || p[0] >= 224;
+};
+async function fetchIcal(url, hops = 0) {
+  const u = new URL(url);
+  if (u.protocol !== 'https:' || net.isIP(u.hostname) || (u.port && u.port !== '443')) throw new Error('Adresse de calendrier non autorisée.');
+  const addrs = await dnsP.lookup(u.hostname, { all: true });
+  if (!addrs.length || addrs.some((a) => isPrivateIp(a.address))) throw new Error('Adresse de calendrier non autorisée.');
+  const target = addrs[0];
+  return new Promise((resolve, reject) => {
+    const rq = https.get({ host: u.hostname, port: 443, path: u.pathname + u.search, timeout: 8000, headers: { 'User-Agent': 'LateCheck/1.0 (+https://latecheck.fr)', Accept: 'text/calendar,*/*' },
+      lookup: (_h, o, cb) => (o && o.all ? cb(null, [{ address: target.address, family: target.family }]) : cb(null, target.address, target.family)) }, (res) => {
+      if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && hops < 3) { res.resume(); fetchIcal(new URL(res.headers.location, u).href, hops + 1).then(resolve, reject); return; }
+      if (res.statusCode !== 200) { res.resume(); reject(new Error('Le calendrier est inaccessible (code ' + res.statusCode + ').')); return; }
+      const chunks = []; let size = 0;
+      res.on('data', (c) => { size += c.length; if (size > 3e6) { rq.destroy(new Error('Calendrier trop volumineux.')); } else chunks.push(c); });
+      res.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+      res.on('error', reject);
+    });
+    rq.on('timeout', () => rq.destroy(new Error('Le calendrier met trop de temps à répondre.')));
+    rq.on('error', reject);
+  });
+}
+const icalDate = (v) => {
+  const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z?))?/.exec(v || '');
+  if (!m) return null;
+  if (m[7] === 'Z') return new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6])).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+  return m[1] + '-' + m[2] + '-' + m[3];
+};
+const addDays = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10);
+function parseIcal(text) {
+  const lines = String(text).replace(/\r?\n[ \t]/g, '').split(/\r?\n/), out = [];
+  let cur = null;
+  for (const ln of lines) {
+    if (ln === 'BEGIN:VEVENT') { cur = {}; continue; }
+    if (ln === 'END:VEVENT') { if (cur && cur.start) { if (!cur.end || cur.end <= cur.start) cur.end = addDays(cur.start, 1); if (!/^airbnb \(not available\)/i.test(cur.summary || '')) out.push({ start: cur.start, end: cur.end }); } cur = null; continue; }
+    if (!cur) continue;
+    const i = ln.indexOf(':'); if (i < 0) continue;
+    const key = ln.slice(0, i).split(';')[0].toUpperCase(), val = ln.slice(i + 1);
+    if (key === 'DTSTART') cur.start = icalDate(val); else if (key === 'DTEND') cur.end = icalDate(val); else if (key === 'SUMMARY') cur.summary = val;
+  }
+  return out;
+}
+async function listingEvents(l) {
+  const c = ICAL_CACHE.get(l.id);
+  if (c && c.url === l.ical_url && Date.now() - c.t < 5 * 60000) return c.ev;
+  try { const ev = parseIcal(await fetchIcal(l.ical_url)); ICAL_CACHE.set(l.id, { url: l.ical_url, t: Date.now(), ev }); return ev; }
+  catch (e) { if (c && c.url === l.ical_url) return c.ev; throw e; }
+}
+const toMin = (t) => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
+route('GET', '/api/planning', async (req) => {
+  const u = need(req, 'host'), today = todayParis(), dates = Array.from({ length: 61 }, (_, i) => addDays(today, i));
+  const listings = q('SELECT * FROM listings WHERE host_id=? AND deleted=0 ORDER BY created_at').all(u.id);
+  const reqs = q("SELECT * FROM requests WHERE host_id=? AND date >= ? AND date <= ? AND status IN ('pending','accepted','capturing','paid')").all(u.id, dates[0], dates[60]);
+  const items = await Promise.all(listings.map(async (l) => {
+    let events = [], error = null;
+    if (l.ical_url) { try { events = await listingEvents(l); } catch (e) { error = e.message || 'Calendrier inaccessible.'; } }
+    const days = dates.map((date) => {
+      const late = reqs.filter((r) => r.listing_id === l.id && r.date === date);
+      const done = late.filter((r) => ['paid', 'capturing'].includes(r.status)).sort((a, b) => toMin(b.new_time) - toMin(a.new_time))[0];
+      const wait = late.filter((r) => ['pending', 'accepted'].includes(r.status)).sort((a, b) => toMin(b.new_time) - toMin(a.new_time))[0];
+      const leaves = events.some((e) => e.end === date), arrives = events.some((e) => e.start === date);
+      const occupied = !leaves && !arrives && events.some((e) => e.start < date && e.end > date);
+      const dep = (leaves || done || wait) ? { time: done ? done.new_time : l.checkout, standard: l.checkout, late: done ? 'confirmed' : null, pendingTime: !done && wait ? wait.new_time : null } : null;
+      const arr = arrives ? { time: l.arrival || '16:00' } : null;
+      let window = null;
+      if (dep && arr) { const mins = toMin(arr.time) - toMin(dep.time); window = { from: dep.time, to: arr.time, minutes: mins, conflict: mins <= 0 }; }
+      return { date, departure: dep, arrival: arr, occupied, window };
+    });
+    return { id: l.id, name: l.name, hasIcal: !!l.ical_url, error, days };
+  }));
+  return { dates, items };
+});
+
 /* État : chaque rôle ne reçoit que ses propres données */
 route('GET', '/api/state', (req) => {
   sweep();
@@ -901,7 +991,7 @@ route('GET', '/api/state', (req) => {
       out.emails = q('SELECT * FROM emails ORDER BY at DESC LIMIT 100').all().map(outEmail);
     } else {
       out.users = [out.me];
-      out.listings = q('SELECT * FROM listings WHERE host_id=?').all(u.id).map(outListing);
+      out.listings = q('SELECT * FROM listings WHERE host_id=?').all(u.id).map(outListingHost);
       out.requests = q("SELECT * FROM requests WHERE host_id=? AND status NOT IN ('awaiting_payment','abandoned') ORDER BY created_at DESC").all(u.id).map((r) => outRequest(r));
       out.payments = q('SELECT * FROM payments WHERE host_id=? ORDER BY created_at DESC').all(u.id).map(outPayment);
       out.emails = q('SELECT * FROM emails WHERE to_addr=? ORDER BY at DESC LIMIT 20').all(u.email).map(outEmail);
@@ -1143,18 +1233,31 @@ function readListingBody(b) {
   if (!name || !address || !/^([01]\d|2[0-3]):[0-5]\d$/.test(checkout)) fail(400, "Renseignez le nom, l'adresse et l'heure de départ.");
   const photo = b.photo === undefined ? undefined : (b.photo ? String(b.photo) : null);
   if (photo && (!/^data:image\/(jpeg|png|webp);base64,/.test(photo) || photo.length > 2500000)) fail(400, 'Photo invalide ou trop lourde (2 Mo maximum).');
-  return { name, address, checkout, photo };
+  const cutoffH = b.cutoffH === undefined ? undefined : Number(b.cutoffH);
+  if (cutoffH !== undefined && ![0, 1, 2, 3, 6, 12].includes(cutoffH)) fail(400, 'Délai invalide.');
+  let icalUrl = b.icalUrl === undefined ? undefined : String(b.icalUrl || '').trim();
+  if (icalUrl) {
+    icalUrl = icalUrl.replace(/^webcal:\/\//i, 'https://');
+    let pu; try { pu = new URL(icalUrl); } catch (e) { pu = null; }
+    if (!pu || pu.protocol !== 'https:' || icalUrl.length > 600) fail(400, 'Le lien du calendrier doit commencer par https:// (ou webcal://).');
+  }
+  const arrival = b.arrival === undefined ? undefined : String(b.arrival);
+  if (arrival !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(arrival)) fail(400, "Heure d'arrivée invalide.");
+  return { name, address, checkout, photo, cutoffH, icalUrl, arrival };
 }
 const ownListing = (u, id) => { const l = q('SELECT * FROM listings WHERE id=? AND host_id=? AND deleted=0').get(id, u.id); if (!l) fail(404, 'Logement introuvable.'); return l; };
 route('POST', '/api/listings', (req) => {
   const u = need(req, 'host'); const b = readListingBody(req.body); const id = newId('lst_');
-  q('INSERT INTO listings(id,host_id,name,address,photo,checkout,prices,slug,created_at) VALUES(?,?,?,?,?,?,?,?,?)')
-    .run(id, u.id, b.name, b.address, b.photo || null, b.checkout, JSON.stringify({ 1: 500, 2: 1000, 3: 1500, 4: 2000 }), crypto.randomBytes(6).toString('base64url'), now());
+  q('INSERT INTO listings(id,host_id,name,address,photo,checkout,prices,slug,created_at,cutoff_h,ical_url,arrival) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)')
+    .run(id, u.id, b.name, b.address, b.photo || null, b.checkout, JSON.stringify({ 1: 500, 2: 1000, 3: 1500, 4: 2000 }), crypto.randomBytes(6).toString('base64url'), now(), b.cutoffH || 0, b.icalUrl || null, b.arrival || '16:00');
   return { id };
 });
 route('PUT', '/api/listings/:id', (req, _res, id) => {
   const u = need(req, 'host'); ownListing(u, id); const b = readListingBody(req.body);
   q('UPDATE listings SET name=?, address=?, checkout=? WHERE id=?').run(b.name, b.address, b.checkout, id);
+  if (b.cutoffH !== undefined) q('UPDATE listings SET cutoff_h=? WHERE id=?').run(b.cutoffH, id);
+  if (b.icalUrl !== undefined) { q('UPDATE listings SET ical_url=? WHERE id=?').run(b.icalUrl || null, id); ICAL_CACHE.delete(id); }
+  if (b.arrival !== undefined) q('UPDATE listings SET arrival=? WHERE id=?').run(b.arrival, id);
   if (b.photo !== undefined) q('UPDATE listings SET photo=?, photo_v=? WHERE id=?').run(b.photo, now(), id);
 });
 route('GET', '/api/photo/:id', (req, res, id) => {
@@ -1247,6 +1350,7 @@ route('POST', '/api/public/requests', async (req) => {
   if (!dOk || date < todayParis()) fail(400, 'Choisissez une date de départ à venir.');
   if (date > new Date(Date.now() + 366 * 86400000).toISOString().slice(0, 10)) fail(400, 'Choisissez une date de départ plus proche.');
   const newTime = addHours(l.checkout, hours);
+  if (requestsClosed(l, date)) fail(409, 'Les demandes pour cette date sont closes : le ménage est déjà organisé. Choisissez une autre date.');
   if (date === todayParis() && newTime > l.checkout && timeFr(now()) >= newTime) fail(400, 'Cette heure de départ est déjà passée. Choisissez une durée plus longue ou une autre date.');
   const dup = q("SELECT * FROM requests WHERE listing_id=? AND guest_email=? AND date=? AND status IN ('pending','accepted','paid','capturing')").get(l.id, email, date);
   if (dup) return { id: dup.id, guestToken: dup.guest_token, duplicate: true, url: null };
@@ -1276,6 +1380,8 @@ route('POST', '/api/public/requests/:id/checkout', async (req, _res, id) => {
   const r = q('SELECT * FROM requests WHERE id=? AND guest_token=?').get(id, String(req.body.t || ''));
   if (!r) fail(404, 'Demande introuvable.');
   if (r.status !== 'awaiting_payment') fail(409, 'Ce paiement ne peut plus être repris. Refaites une demande depuis la page du logement.');
+  const lc = q('SELECT * FROM listings WHERE id=?').get(r.listing_id);
+  if (lc && requestsClosed(lc, r.date)) fail(409, 'Les demandes pour cette date sont closes : le ménage est déjà organisé. Choisissez une autre date.');
   return { url: await openCheckout(r) };
 });
 route('POST', '/api/public/pay/:token/checkout', async (req, _res, token) => {
